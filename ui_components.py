@@ -1,5 +1,5 @@
 import streamlit as st
-from db import verify_admin, register_admin
+from db import verify_admin, register_admin, delete_admin
 
 def render_header():
     # CSS to color the top header bar and format the nav
@@ -34,21 +34,31 @@ def render_header():
     with col3:
         st.page_link("app.py", label="Crew Ordering", icon="🏠")
         
-    with col4:
-        st.page_link("pages/1_Admin_Menu_Upload.py", label="Menu Upload", icon="⚙️")
-        
-    with col5:
-        st.page_link("pages/2_Admin_Scheduling.py", label="Scheduling", icon="📅")
-        
-    with col6:
-        st.page_link("pages/4_Producer_Master_List.py", label="Master List", icon="📋")
+    if "admin_username" in st.session_state:
+        with col4:
+            st.page_link("pages/1_Admin_Menu_Upload.py", label="Menu Upload", icon="⚙️")
+            
+        with col5:
+            st.page_link("pages/2_Admin_Scheduling.py", label="Scheduling", icon="📅")
+            
+        with col6:
+            st.page_link("pages/4_Producer_Master_List.py", label="Master List", icon="📋")
 
 def require_admin_login():
     if "admin_username" in st.session_state:
-        st.sidebar.success(f"Logged in as {st.session_state['admin_username']}")
-        if st.sidebar.button("Logout"):
-            del st.session_state["admin_username"]
-            st.rerun()
+        # Display account controls at the top right of admin pages
+        col1, col2, col3 = st.columns([6, 1, 1.5])
+        with col2:
+            if st.button("Logout", use_container_width=True):
+                del st.session_state["admin_username"]
+                st.rerun()
+        with col3:
+            with st.popover("Delete Account", use_container_width=True):
+                st.warning("Are you sure? This will permanently delete your account, all your uploaded menus, schedules, and orders.")
+                if st.button("Yes, delete my account", type="primary", use_container_width=True):
+                    delete_admin(st.session_state["admin_username"])
+                    del st.session_state["admin_username"]
+                    st.rerun()
         return st.session_state["admin_username"]
         
     st.subheader("Admin Access Required")

@@ -108,6 +108,16 @@ def get_all_admins():
     conn.close()
     return [r['username'] for r in rows]
 
+def delete_admin(username):
+    conn = get_connection()
+    c = conn.cursor()
+    c.execute('DELETE FROM orders WHERE producer_username = ?', (username,))
+    c.execute('DELETE FROM schedule WHERE producer_username = ?', (username,))
+    c.execute('DELETE FROM menus WHERE producer_username = ?', (username,))
+    c.execute('DELETE FROM admins WHERE username = ?', (username,))
+    conn.commit()
+    conn.close()
+
 def add_menu(producer_username, restaurant_name, parsed_items):
     conn = get_connection()
     c = conn.cursor()

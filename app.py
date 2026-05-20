@@ -13,16 +13,23 @@ st.title("🍽️ Crew Ordering")
 producer_username = st.query_params.get("producer")
 
 if not producer_username:
-    st.info("👋 Welcome! Please select your producer to load your specific catering options.")
+    st.info("👋 Welcome! Please enter your producer's name to load your specific catering options.")
     admins = get_all_admins()
     if not admins:
         st.warning("No producers have set up an account yet.")
         st.stop()
     
-    selected_admin = st.selectbox("Select your Producer", options=[""] + admins)
-    if selected_admin:
-        st.query_params["producer"] = selected_admin
-        st.rerun()
+    with st.form("producer_search_form"):
+        typed_admin = st.text_input("Enter your Producer's Name")
+        submit_search = st.form_submit_button("Search")
+        
+        if submit_search and typed_admin:
+            valid_admins = {a.lower(): a for a in admins}
+            if typed_admin.strip().lower() in valid_admins:
+                st.query_params["producer"] = valid_admins[typed_admin.strip().lower()]
+                st.rerun()
+            else:
+                st.error("Producer not found. Please check the spelling and try again.")
     st.stop()
 
 st.markdown(f"**Ordering for Producer:** {producer_username}")
